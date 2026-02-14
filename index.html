@@ -1,0 +1,712 @@
+<!-- 
+
+   Copyright (c) 2019-2024  Moddable Tech, Inc.
+
+   This file is part of the Moddable SDK Tools.
+
+   The Moddable SDK Tools is free software: you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation, either version 3 of the License, or
+   (at your option) any later version.
+
+   The Moddable SDK Tools is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU General Public License for more details.
+
+   You should have received a copy of the GNU General Public License
+   along with the Moddable SDK Tools.  If not, see <http://www.gnu.org/licenses/>.
+
+ -->
+
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="Description" content="Pebble Wallpaper Watchface">
+	<title>Pebble Wallpaper Watchface</title>
+<style>
+html, body, div, pre {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+}
+html, body, div {
+	font-size: 100%;
+	font-family: sans-serif;
+	font-weight: normal;
+	font-style: normal;
+}
+
+#header {
+  background-color: #062f87;
+  width: 100%;
+  height: 56px;
+}
+	
+#header img {
+	height: 46px;
+	padding-top: 5px;
+	padding-left: 10px;
+}
+#body {
+	clear: both;
+  	position: fixed;
+	overflow-y: scroll;
+	width: 100%;
+	top:56px; bottom:42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap:wrap;
+}
+#footer {
+	position: fixed;
+	width: 100%;
+	bottom:0; height:42px;
+}
+#footer .copyright {
+  border-top: 1px solid #999;
+  width: 100%;
+  font-size: .8rem;
+  color: #999;
+  padding-left: 10px;
+}
+
+.button {
+  	background: white;
+	border: 1px solid #C0C0C0;
+	border-radius: 10px;
+	color: #444444;
+	cursor: default;
+	font-size: 16px;
+	line-height: 30px;
+	text-align: center;
+	padding-left:10px;
+	padding-right:10px;
+	padding-top:2px;
+	padding-bottom:2px;
+}
+.button:hover {
+	background: #f8f8f8;
+}
+.button:active {
+	background: #C0C0C0;
+/* 
+	border: 1px solid #002f87;
+	color: white;
+ */
+}
+
+.image-drag {
+	border: 1px solid black;
+}
+.image-over {
+	border: 1px solid white;
+}
+#image-file {
+	display: none;
+}
+
+#flint-container {
+	display:none;
+	position:relative;
+	width:300px;
+	height:520px;
+}
+#flint-image {
+	position:absolute;
+	left:20px; width:260px;
+	top:50px; height:420px;
+	pointer-events: none;
+}
+#flint-drop {
+	position:absolute;
+	left:78px; width:144px;
+	top:174px; height:168px;
+}
+#flint-canvas {
+	position:absolute;
+	left:0px; right:0px;
+	top:0px; bottom:0px;
+	pointer-events: none;
+}
+#flint-clock {
+	position:absolute;
+	left:5px; right:5px;
+	pointer-events: none;
+}
+
+#emery-container {
+	position:relative;
+	width:300px;
+	height:520px;
+}
+#emery-image {
+	position:absolute;
+	left:0px; width:300px;
+	top:0px; height:520px;
+	pointer-events: none;
+}
+#emery-drop {
+	position:absolute;
+	left:50px; width:200px;
+	top:145px; height:228px;
+}
+#emery-canvas {
+	position:absolute;
+	left:0px; right:0px;
+	top:0px; bottom:0px;
+	pointer-events: none;
+}
+#emery-clock {
+	position:absolute;
+	left:5px; right:5px;
+	pointer-events: none;
+}
+
+#configuration {
+	background-color: #F0F0F0;
+	border: 1px solid #808080;
+	border-radius: 10px;
+	padding: 10px;
+	user-select: none;
+	-webkit-user-select: none;
+}
+#configuration td {
+	padding: 5px;
+}
+
+</style>
+</head>
+<body>
+	<div id="header">
+		<img src="http://moddable.com/assets/images/white-moddable.svg" alt="Moddable logo"/> 
+	</div>
+	<div id="body">
+		<table id="configuration">
+			<tr>
+				<td>MODEL</td>
+				<td><select class="button" onchange="gxView.selectModel(event)">
+					<option value="flint">Pebble 2 Duo</option>
+					<option value="emery" selected>Pebble Time 2</option>
+				</select></td>
+			</tr>
+			<tr>
+				<td>IMAGE</td>
+				<td><label class="button" for="image-file">Upload...<input type="file" id="image-file" onchange="gxView.onOpenFile(event)"/></label></td>
+			</tr>
+			<tr>
+				<td>FONT</td>
+				<td><select id="select-font" class="button" onchange="gxView.selectFont(event)">
+					<option value="large" selected>Large</option>
+					<option value="medium">Medium</option>
+					<option value="small">Small</option>
+				</select></td>
+			</tr>
+			<tr>
+				<td>HORIZONTAL</td>
+				<td><select id="select-horizontal" class="button" onchange="gxView.selectHorizontal(event)">
+					<option value="left">Left</option>
+					<option value="center" selected>Center</option>
+					<option value="right">Right</option>
+				</select></td>
+			</tr>
+			<tr>
+				<td>VERTICAL</td>
+				<td><select id="select-vertical" class="button" onchange="gxView.selectVertical(event)">
+					<option value="top" selected>Top</option>
+					<option value="middle">Middle</option>
+					<option value="bottom">Bottom</option>
+				</select></td>
+			</tr>
+			<tr>
+				<td>COLOR</td>
+				<td><input type="color" id="color-picker" value="#FFFFFF" oninput="gxView.onColorChanging(event)" onchange="gxView.onColorChanged(event)"/></td>
+			</tr>
+		</table>
+    
+		<div id="flint-container">
+			<img id="flint-image" src="flint.png"/> 
+			<div id="flint-drop" class="image-drag" ondrop="gxView.drop(event);" ondragenter="gxView.dragEnter(event);" ondragleave="gxView.dragLeave(event);" ondragover="gxView.dragOver(event);">
+				<canvas id="flint-canvas" width="144" height="168"></canvas>
+				<div id="flint-clock"></div>
+			</div>
+		</div>
+		<div id="emery-container">
+			<img id="emery-image" src="emery.png"/> 
+			<div id="emery-drop" class="image-drag" ondrop="gxView.drop(event);" ondragenter="gxView.dragEnter(event);" ondragleave="gxView.dragLeave(event);" ondragover="gxView.dragOver(event);">
+				<canvas id="emery-canvas" width="200" height="228"></canvas>
+				<div id="emery-clock"></div>
+			</div>
+		</div>
+	</div>
+	<div id="footer">
+		<div class="copyright">
+			<p>Copyright &copy; <script>document.write(new Date().getFullYear())</script>, Moddable Tech, Inc.</p>
+		</div>
+	</div>
+
+<script>
+
+const palette = new Array(64);
+function createPalette() {
+	let i = 0;
+	for (let r = 0;  r <= 0xFF; r += 0x55) {
+		for (let g = 0;  g <= 0xFF; g += 0x55) {
+			for (let b = 0;  b <= 0xFF; b += 0x55) {
+				palette[i++] = [ r, g, b ];
+			}
+		}
+	}
+}
+createPalette();
+
+function findColor(pixel) {
+	let minDistance = Infinity;
+	let minIndex = -1
+	for (let i = 0; i < 64; i++) {
+		let color = palette[i];
+		let distance = 0;
+		for (let j = 0; j < 3; j++) {
+			distance += (pixel[j] - color[j]) ** 2;
+		}
+		if (distance < minDistance) {
+			minDistance = distance;
+			minIndex = i;
+		}
+	}
+	return palette[minIndex];
+}
+
+function addColorError(data, width, x, y, error, factor) {
+	let i = ((y * width) + x) * 4;
+	if ((i < 0) || (data.length < i))
+		return;
+	for (let j = 0; j < 3; j++) {
+		data[i + j] += error[j] * factor / 16;
+	}	
+}
+
+function ditherColor(data, width, height) {
+	const error = new Array(3);
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			let i = ((y * width) + x) * 4;
+			for (let j = 0; j < 3; j++) {
+				error[j] = data[i + j];
+			}
+			let color = findColor(error);
+			for (let j = 0; j < 3; j++) {
+				error[j] -= color[j];
+				data[i + j] = color[j];
+			}
+			addColorError(data, width, x + 1, y, error, 7);
+			addColorError(data, width, x + 1, y + 1, error, 1);
+			addColorError(data, width, x , y + 1, error, 5);
+			addColorError(data, width, x - 1, y + 1, error, 3);
+		}
+	}
+	for (let i = 0; i < data.length; i += 4) {
+		for (let j = 0; j < 3; j++) {
+			error[j] = data[i + j];
+		}
+		let color = findColor(error);
+		for (let j = 0; j < 3; j++) {
+			data[i + j] = color[j];
+		}
+	}	
+}
+
+function ditherMonochrome(data, width, height) {
+	const c = data.length;
+	const rowBytes = 4 * width;
+	for (var i = 0; i <= c; i += 4) {
+		data[i] = data[i + 1] = data[i + 2] = Math.round(data[i] * 0.21 + data[i + 1] * 0.71 + data[i + 2] * 0.07);
+	}
+	for (var i = 0; i <= c; i += 4) {
+		const color = (data[i] <= 128) ? 0 : 255;
+		const error = Math.round((data[i] - color) / 8);
+		data[i] = color;
+		data[i + 4] += error;
+		data[i + 8] += error;
+		data[i + rowBytes - 4] += error;
+		data[i + rowBytes] += error;
+		data[i + rowBytes + 4] += error;
+		data[i + (2 * rowBytes)] += error;
+		data[i + 1] = data[i + 2] = data[i];
+	}
+}
+
+class BMPOut {
+	constructor(size) {
+		this.buffer = new ArrayBuffer(size);
+		this.view = new DataView(this.buffer);
+		this.offset = 0;
+	}
+	write8(it) {
+		this.view.setUint8(this.offset, it);
+		this.offset += 1;
+	}
+	write16(it) {
+		this.view.setUint16(this.offset, it, true);
+		this.offset += 2;
+	}
+	write32(it) {
+		this.view.setInt32(this.offset, it, true);
+		this.offset += 4;
+	}
+	async put(name) {
+		const requestOptions = {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/octet-stream' },
+			body: this.buffer
+		};
+		await fetch(`http://localhost:8080/${ name }`, requestOptions);
+	}
+}
+
+class BMPColorOut extends BMPOut {
+	constructor(data, width, height) {
+		const header = 0x46;
+		const rowBytes = width * 2;
+		super(header + (rowBytes * height));
+		this.write8("B".charCodeAt(0));
+		this.write8("M".charCodeAt(0));				// imageFileType
+		this.write32((rowBytes * height) + header);	// fileSize
+		this.write16(0);							// reserved1
+		this.write16(0);							// reserved2
+		this.write32(header);						// imageDataOffset
+		this.write32(0x38);							// biSize
+		this.write32(width);						// biWidth
+		this.write32(-height);						// biHeight (negative, because we write top-to-bottom)
+		this.write16(1);							// biPlanes
+		this.write16(16);							// biBitCount
+		this.write32(3);							// biCompression (3 == 565 pixels (see mask below), 0 == 555 pixels)
+		this.write32((rowBytes * height) + 2);		// biSizeImage
+		this.write32(0x0b12);						// biXPelsPerMeter
+		this.write32(0x0b12);						// biYPelsPerMeter
+		this.write32(0);							// biClrUsed
+		this.write32(0);							// biClrImportant
+		let mask = [0x00, 0xF8, 0x00, 0x00, 0xE0, 0x07, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+		for (let i = 0; i < mask.length; i++)
+			this.write8(mask[i]);
+		for (let i = 0; i < data.length; i += 4) {
+			const r = data[i];
+			const g = data[i + 1];
+			const b = data[i + 2];
+			this.write16(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+		}
+	}
+}
+
+class BMPGrayOut extends BMPOut {
+	constructor(data, width, height) {
+		const header = 0x436;
+		const rowBytes = width;
+		super(header + (rowBytes * height));
+		this.write8("B".charCodeAt(0));
+		this.write8("M".charCodeAt(0));				// imageFileType
+		this.write32((rowBytes * height) + header);	// fileSize
+		this.write16(0);							// reserved1
+		this.write16(0);							// reserved2
+		this.write32(header);						// imageDataOffset
+		this.write32(0x28);							// biSize
+		this.write32(width);						// biWidth
+		this.write32(-height);						// biHeight (negative, because we write top-to-bottom)
+		this.write16(1);							// biPlanes
+		this.write16(8);							// biBitCount
+		this.write32(0);							// biCompression
+		this.write32((rowBytes * height) + 2);		// biSizeImage
+		this.write32(0x0b12);						// biXPelsPerMeter
+		this.write32(0x0b12);						// biYPelsPerMeter
+		this.write32(0);							// biClrUsed
+		this.write32(0);							// biClrImportant
+		for (let i = 0; i < 256; i++) {
+			this.write8(i);
+			this.write8(i);
+			this.write8(i);
+			this.write8(0);
+		}
+		for (let i = 0; i < data.length; i += 4) {
+			this.write8(data[i]);
+		}
+	}
+}
+
+class BM4ColorOut extends BMPOut {
+	constructor(data, width, height) {
+		const header = 8;
+		const rowBytes = width;
+		super(header + (rowBytes * height));
+		this.write8("m".charCodeAt(0));
+		this.write8("d".charCodeAt(0));
+		this.write8(0);
+		this.write8(23);
+		this.write8(width >> 8);
+		this.write8(width & 0xFF);
+		this.write8(height >> 8);
+		this.write8(height & 0xFF);
+		for (let i = 0; i < data.length; i += 4) {
+			const r = data[i];
+			const g = data[i + 1];
+			const b = data[i + 2];
+			const a = 255;
+			this.write8(((a >> 6) << 6) | ((r >> 6) << 4) | ((g >> 6) << 2) | (b >> 6));
+		}
+	}
+}
+
+class BM4MonochromeOut extends BMPOut {
+	constructor(data, width, height) {
+		const header = 8;
+		const rowBytes = ((width + 31) >> 5) << 2;
+		super(header + (rowBytes * height));
+		this.write8("m".charCodeAt(0));
+		this.write8("d".charCodeAt(0));
+		this.write8(0);
+		this.write8(21);
+		this.write8(width >> 8);
+		this.write8(width & 0xFF);
+		this.write8(height >> 8);
+		this.write8(height & 0xFF);
+		const rowPixels = rowBytes * 8;
+		let i = 0;
+		for (let y = 0; y < height; y++) {
+			let x = 0
+			let mono = 0;
+			let mask = 1;
+			while (x < width) {
+				if (data[i])
+					mono |= mask;
+				mask <<= 1;
+				if (mask == 256) {
+					this.write8(mono);
+					mono = 0;
+					mask = 1;
+				}
+				i += 4;
+				x++;
+			}
+			if (mask != 1)
+				this.write8(mono);
+			while (x < rowPixels) {
+				this.write8(0);
+				x += 8;
+			}
+		}
+	}
+}
+
+const flintFonts = {
+	large: "bold 48px sans-serif",
+	medium: "bold 40px sans-serif",
+	small: "bold 32px sans-serif",
+};
+
+const emeryFonts = {
+	large: "bold 64px sans-serif",
+	medium: "bold 56px sans-serif",
+	small: "bold 48px sans-serif",
+};
+
+class View {
+	constructor() {
+		this.dragCounter = 0;
+		this.flintContainer = document.getElementById('flint-container');
+		this.flintCanvas = document.getElementById('flint-canvas');
+		this.flintClock = document.getElementById('flint-clock');
+		this.emeryContainer = document.getElementById('emery-container');
+		this.emeryCanvas = document.getElementById('emery-canvas');
+		this.emeryClock = document.getElementById('emery-clock');
+
+		this.fileReader	= new FileReader();
+		this.fileReader.onload = (event) => this.onLoadFile(event);
+		
+		setInterval(() => { this.onTimeChanged() }, 30000);
+		this.onTimeChanged();
+		
+		const emery = new Image();
+		emery.src = "./emery.bmp";
+  		emery.onload = () => {
+			let canvas = this.emeryCanvas;
+			let ctx = canvas.getContext("2d");
+			ctx.drawImage(emery, 0, 0, canvas.width, canvas.height);
+		}
+		const flint = new Image();
+		flint.src = "./flint.bmp";
+  		flint.onload = () => {
+			let canvas = this.flintCanvas;
+			let ctx = canvas.getContext("2d");
+			ctx.drawImage(flint, 0, 0, canvas.width, canvas.height);
+		}
+		fetch("./clock.json")
+		.then(response => {
+			return response.json();
+		})
+		.then(json => {
+			const fontSelector = document.getElementById('select-font');
+			fontSelector.value = json.size;
+			const horizontalSelector = document.getElementById('select-horizontal');
+			horizontalSelector.value = json.horizontal;
+			const verticalSelector = document.getElementById('select-vertical');
+			verticalSelector.value = json.vertical;
+			const colorPicker = document.getElementById('color-picker');
+			colorPicker.value = json.color;
+			this.style = json;
+			this.onStyleChanged();
+		})
+	}
+	onAlignmentChanged(clock) {
+		clock.style.textAlign = this.style.horizontal;
+		switch (this.style.vertical) {
+		case "top": 
+			clock.style.top = "5px";
+			clock.style.bottom = "";
+			clock.style.transform = "";
+			break;
+		case "middle":
+			clock.style.top = "50%";
+			clock.style.bottom = "";
+			clock.style.transform = "translateY(-50%)";
+			break;
+		case "bottom": 
+			clock.style.top = "";
+			clock.style.bottom = "5px";
+			clock.style.transform = "";
+			break;
+		}
+	}
+	onColorChanging(event) {
+		let color = event.target.value;
+		const r = parseInt(color.substring(1,3), 16);
+		const g = parseInt(color.substring(3, 5), 16);
+		const b = parseInt(color.substring(5, 7), 16);
+		this.style.color = findColor([r, g, b]).reduce((result, value) => result + value.toString(16).padStart(2, "0"), "#");
+		this.style.white = Math.round(r * 0.21 + g * 0.71 + b * 0.07) > 127;
+		this.onStyleChanged();
+	}
+	onColorChanged(event) {
+		this.onColorChanging(event);
+		this.uploadStyle();
+	}
+	onStyleChanged() {
+		this.flintClock.style.font = flintFonts[this.style.size];
+		this.flintClock.style.color = (this.style.white) ? "white" : "black";
+		this.onAlignmentChanged(this.flintClock);
+		this.emeryClock.style.font = emeryFonts[this.style.size];
+		this.emeryClock.style.color = this.style.color
+		this.onAlignmentChanged(this.emeryClock);
+	}	
+	onTimeChanged() {
+		const date = new Date();
+		let hours = date.getHours();
+		let minutes = date.getMinutes();
+		let string = "";
+		string += Math.floor(hours / 10);
+		string += hours % 10;
+		string += ':';
+		string += Math.floor(minutes / 10);
+		string += minutes % 10;
+		this.flintClock.innerHTML = string;
+		this.emeryClock.innerHTML = string;
+	}
+	async uploadStyle() {
+		const requestOptions = {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/octet-stream' },
+			body: JSON.stringify(this.style),
+		};
+		await fetch(`http://localhost:8080/clock.json`, requestOptions);
+	}
+	selectFont(event) {
+		this.style.size = event.target.value;
+		this.onStyleChanged();
+		this.uploadStyle();
+	}
+	selectHorizontal(event) {
+		this.style.horizontal = event.target.value;
+		this.onStyleChanged();
+		this.uploadStyle();
+	}
+	selectVertical(event) {
+		this.style.vertical = event.target.value;
+		this.onStyleChanged();
+		this.uploadStyle();
+	}
+	selectModel(event) {
+		if (event.target.selectedIndex == 0) {
+			this.flintContainer.style.display = "block";
+			this.emeryContainer.style.display = "none";
+		}
+		else {
+			this.flintContainer.style.display = "none";
+			this.emeryContainer.style.display = "block";
+		}
+	}
+	dragEnter(event) {
+		event.preventDefault();
+		if (this.dragCounter == 0)
+			event.target.classList.add("image-over");
+		this.dragCounter++;
+		console.log(this.dragCounter);
+	}
+	dragLeave(event) {
+		event.preventDefault();
+		this.dragCounter--;
+		if (this.dragCounter == 0)
+			event.target.classList.remove("image-over");
+		console.log(this.dragCounter);
+	}
+	dragOver(event) {
+		event.preventDefault();
+	}
+	drop(event) {
+		event.preventDefault();
+		this.dragCounter = 0;
+		event.target.classList.remove("image-over");
+    	this.fileReader.readAsDataURL(event.dataTransfer.files[0]);
+	}
+	onLoadCanvas(img, canvas, color) {
+		let ctx = canvas.getContext("2d");
+		let scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+		let width = img.width * scale;
+		let height = img.height * scale;
+		let x = (canvas.width / 2) - (width / 2);
+		let y = (canvas.height / 2) - (height / 2);
+		ctx.drawImage(img, x, y, width, height);
+		const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+		if (color) {
+			ditherColor(imageData.data, canvas.width, canvas.height);
+			const bmp = new BMPColorOut(imageData.data, canvas.width, canvas.height);
+			bmp.put("emery.bmp");
+			const bm4 = new BM4ColorOut(imageData.data, canvas.width, canvas.height);
+			bm4.put("emery.bm4");
+		}
+		else {
+			ditherMonochrome(imageData.data, canvas.width, canvas.height);
+			const bmp = new BMPGrayOut(imageData.data, canvas.width, canvas.height);
+			bmp.put("flint.bmp");
+			const bm4 = new BM4MonochromeOut(imageData.data, canvas.width, canvas.height);
+			bm4.put("flint.bm4");
+		}
+		ctx.putImageData(imageData, 0, 0);
+	}
+	onLoadFile(event) {
+		let img = new Image();
+		img.src = event.target.result;
+  		img.onload = () => {
+			this.onLoadCanvas(img, this.flintCanvas, false);
+			this.onLoadCanvas(img, this.emeryCanvas, true);
+		}
+	}
+	onOpenFile(event) {
+    	this.fileReader.readAsDataURL(event.target.files[0]);
+	}
+}
+
+window.gxView = new View();
+</script>
+</body>
+</html>
